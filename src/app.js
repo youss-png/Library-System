@@ -65,15 +65,29 @@ export async function buildApp({ dataFile = new URL('../data/library.json', impo
     if(active)return res.status(409).json({error:'Member has active loans'});
     await store.remove('members',req.params.id);return res.status(204).send('');
   });
-  app.get('/api/loans',(_req,res)=>res.json(store.all('loans')));
+  app.get('/api/loans',(req,res)=>{
+    const now=Date.now();
+    let loans=store.all('loans').map(loan=>{
+      const dueAt=loan.dueAt??new Date(new Date(loan.borrowedAt).getTime()+14*24*60*60*1000).toISOString();
+      const overdue=!loan.returnedAt&&new Date(dueAt).getTime()<now;
+      return {...loan,dueAt,status:loan.returnedAt?'returned':overdue?'overdue':'active',overdue};
+    });
+    if(req.query.status==='active')loans=loans.filter(loan=>!loan.returnedAt);
+    if(req.query.status==='returned')loans=loans.filter(loan=>Boolean(loan.returnedAt));
+    if(req.query.status==='overdue')loans=loans.filter(loan=>loan.overdue);
+    return res.json(loans);
+  });
   app.post('/api/loans',async(req,res)=>{
     const {bookId,memberId}=req.body??{};
+    if(typeof bookId!=='string'||typeof memberId!=='string')return res.status(400).json({error:'bookId and memberId are required'});
     const book=store.find('books',bookId),member=store.find('members',memberId);
     if(!book||!member)return res.status(404).json({error:'Book or member not found'});
-    if(!book.available)return res.status(409).json({error:'Book is already borrowed'});
-    const loan={id:randomUUID(),bookId,memberId,borrowedAt:new Date().toISOString(),returnedAt:null};
+    if(!book.available||store.all('loans').some(loan=>loan.bookId===bookId&&!loan.returnedAt))return res.status(409).json({error:'Book already has an active loan'});
+    const borrowedAt=new Date();
+    const dueAt=new Date(borrowedAt.getTime()+14*24*60*60*1000).toISOString();
+    const loan={id:randomUUID(),bookId,memberId,borrowedAt:borrowedAt.toISOString(),dueAt,returnedAt:null};
     await store.update('books',bookId,{available:false});await store.insert('loans',loan);
-    return res.status(201).json(loan);
+    return res.status(201).json({...loan,status:'active',overdue:false});
   });
   app.post('/api/loans/:id/return',async(req,res)=>{
     const loan=store.find('loans',req.params.id);if(!loan)return res.status(404).json({error:'Loan not found'});
