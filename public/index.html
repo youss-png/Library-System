@@ -6,8 +6,9 @@
   <title>Library Desk</title><link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="/">Library<span>Desk</span></a><span class="status"><i></i> System online</span></header>
-  <main class="shell">
+  <header class="topbar"><a class="brand" href="/">Library<span>Desk</span></a><span class="status"><i></i> System online</span><button class="link-btn" id="logout" hidden>Sign out</button></header>
+  <main id="login-screen" class="shell" hidden><section class="panel" style="max-width:420px;margin:12vh auto"><p class="eyebrow">LIBRARIAN ACCESS</p><h1>Welcome back.</h1><form id="login-form" class="stack-form"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Sign in</button></form><p id="login-error" class="notice" role="alert"></p></section></main>
+  <main class="shell" id="dashboard" hidden>
     <section class="intro"><div><p class="eyebrow">LIBRARY MANAGEMENT</p><h1>Your library,<br><em>in good order.</em></h1><p class="muted">A calm, simple place to manage books, members and lending.</p></div><button class="primary" id="add-book">＋ Add a book</button></section>
     <section class="stats" aria-label="Library statistics"><article><span>Total books</span><strong id="total-books">—</strong></article><article><span>Available</span><strong id="available-books">—</strong></article><article><span>Members</span><strong id="total-members">—</strong></article><article><span>Active loans</span><strong id="active-loans">—</strong></article></section>
     <section class="panel"><div class="panel-head"><div><p class="eyebrow">COLLECTION</p><h2>Books</h2></div><input id="search" type="search" placeholder="Search title, author or ISBN…" aria-label="Search books"></div><div class="table-wrap"><table><thead><tr><th>Book</th><th>ISBN</th><th>Status</th><th></th></tr></thead><tbody id="books"><tr><td colspan="4" class="empty">Loading collection…</td></tr></tbody></table></div></section>
