@@ -2,13 +2,15 @@ import { randomUUID } from 'node:crypto';
 import { createApp } from './lib/http-app.js';
 import { jsonBody } from './lib/body-parser.js';
 import { JsonStore } from './lib/store.js';
+import { createAuth } from './lib/auth.js';
 
 const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
-export async function buildApp({ dataFile = new URL('../data/library.json', import.meta.url).pathname } = {}) {
+export async function buildApp({ dataFile = new URL('../data/library.json', import.meta.url).pathname, auth = true, username = process.env.LIBRARIAN_USERNAME, password = process.env.LIBRARIAN_PASSWORD } = {}) {
   const store = await new JsonStore(dataFile).load();
   const app = createApp();
   app.use(jsonBody);
+  if (auth) app.use(createAuth({ username, password }));
   app.get('/api/health', (_req,res) => res.json({status:'ok',service:'library-system'}));
   app.get('/api/books',(req,res) => {
     let books=store.all('books');
