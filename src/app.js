@@ -3,6 +3,8 @@ import { createApp } from './lib/http-app.js';
 import { jsonBody } from './lib/body-parser.js';
 import { JsonStore } from './lib/store.js';
 
+const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
 export async function buildApp({ dataFile = new URL('../data/library.json', import.meta.url).pathname } = {}) {
   const store = await new JsonStore(dataFile).load();
   const app = createApp();
@@ -38,6 +40,7 @@ export async function buildApp({ dataFile = new URL('../data/library.json', impo
   app.post('/api/members',async(req,res)=>{
     const {name,email}=req.body??{};
     if(typeof name!=='string'||!name.trim()||typeof email!=='string'||!email.trim())return res.status(400).json({error:'name and email are required'});
+    if(!isValidEmail(email.trim()))return res.status(400).json({error:'email must be a valid email address'});
     if(store.all('members').some(m=>m.email.toLowerCase()===email.trim().toLowerCase()))return res.status(409).json({error:'Email already registered'});
     const member={id:randomUUID(),name:name.trim(),email:email.trim(),createdAt:new Date().toISOString()};
     await store.insert('members',member);return res.status(201).json(member);
@@ -53,6 +56,7 @@ export async function buildApp({ dataFile = new URL('../data/library.json', impo
     if(req.body?.email!==undefined){
       if(typeof req.body.email!=='string'||!req.body.email.trim())return res.status(400).json({error:'email must be a non-empty string'});
       const email=req.body.email.trim();
+      if(!isValidEmail(email))return res.status(400).json({error:'email must be a valid email address'});
       if(store.all('members').some(m=>m.id!==req.params.id&&m.email.toLowerCase()===email.toLowerCase()))return res.status(409).json({error:'Email already registered'});
       patch.email=email;
     }
