@@ -1,0 +1,12 @@
+services:
+  library:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+    volumes:
+      - library-data:/app/data
+    restart: unless-stopped
+volumes:
+  library-data:
