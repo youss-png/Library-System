@@ -1,48 +1,63 @@
-# Phase 1 Requirements — Implementation Baseline, GitHub Workflow and Team Contribution
+# Phase 1 Requirements — Individual Project
 
-This document records the Phase 1 requirements from the supplied SWE course announcement.
+This document translates the supplied Phase 1 course requirements into evidence for a single-student project.
 
-## A. Simple working demo
-The team must demonstrate a basic but functional version of the proposed system, focusing on working implementation rather than proposal slides alone.
+## A. Working demo
+The project must demonstrate a functional application, not only proposal slides.
 
-Library Desk demo scope:
-- Browse and search the book collection.
-- Add and maintain books.
-- Register library members.
+Library Desk demo:
+- Browse and search books.
+- Add, update and delete eligible books.
+- Register members.
 - Check out an available book and return it.
-- Show dashboard statistics.
+- Show collection/member/loan statistics in the dashboard.
 - Run locally using the README instructions.
 
-## B. GitHub Project Management and Task Scheduling
-Use GitHub Projects to create and maintain a project board, organize tasks, assign individual owners, set priorities, deadlines and estimates, track Todo / In Progress / Done (In Review is also recommended), organize milestones and maintain the backlog. Every student's responsibilities must be visible.
+## B. GitHub Project Management and Scheduling
+Create a GitHub Projects board named **Library Desk — Solo Project Board**. Use it to plan and track the work owned by the repository owner.
 
-Repository evidence:
-- [Five-member allocation](../TEAM-PLAN.md)
-- [Backlog](../agile/BACKLOG.md)
-- [Milestones](../agile/MILESTONES.md)
-- [Scrum notes](../agile/MEETINGS.md)
+Required fields:
+- Status: Todo / In Progress / In Review / Done.
+- Priority: P0 / P1 / P2.
+- Due date.
+- Estimate (story points or hours).
+- Milestone/workstream.
 
-A Markdown plan does not replace a live GitHub Projects board. Create the board from the repository's Projects tab and add the repository issues.
+Add Issues #10–#14 to the board. Keep the board updated as work progresses. The live board must be created manually from the repository Projects tab; this repository documentation does not create the board.
 
-## C. Collaboration and development workflow
-- Issues: report and track bugs, errors, tasks and improvements; assign actual team members and close only after verification.
-- Pull Requests: propose changes, link the relevant issue, request review and merge after approval and passing CI.
-- GitHub Actions: automatically run tests and syntax checks on pushes and pull requests.
-- Branches: use a dedicated branch per feature; avoid doing all work directly on main.
+## C. Development and collaboration workflow
+Although the project is individual, retain professional GitHub workflow:
+- Issues record features, bugs, errors and improvements.
+- Use a dedicated feature branch for each workstream.
+- Open Pull Requests into main, link the relevant issue and review the diff.
+- GitHub Actions runs automated tests and syntax checks on pushes and PRs.
+- Merge only after the changes are verified and CI passes.
 
-Suggested branch naming: `feature/member-N-short-feature-name`.
+Suggested branches:
+- `feature/solo-backend-api`
+- `feature/solo-circulation`
+- `feature/solo-frontend`
+- `feature/solo-testing`
+- `feature/solo-release-docs`
 
-## D. Individual team contribution
-Every student must implement at least two real code features and show their own commits. Admin work, branch creation, meeting notes and documentation-only edits do not substitute for implementation. Commits must be made by the actual student's GitHub account. Each feature should have an issue and PR.
+## D. Individual contribution
+The repository owner is responsible for implementation, commits, PRs, tests, docs and release. Make all commits from the owner's real GitHub account. Do not create fake teammate accounts, fabricated reviews or commits attributed to other people.
 
-## Phase 1 discussion readiness
+Evidence:
+- GitHub commit history.
+- Issues and linked PRs.
+- CI run results.
+- Working demo and test output.
+- Project board with priorities, estimates, deadlines and status.
+
+## Phase 1 discussion checklist
 1. Demonstrate the working application.
-2. Explain implemented functionality.
-3. Demonstrate the GitHub Projects board, assignees, schedule, estimates and progress.
-4. Show Issues used to report and manage problems.
-5. Demonstrate PR workflow and code review.
-6. Explain GitHub Actions automation.
-7. Demonstrate each student's own commits, issues and PRs.
+2. Explain the backend API and frontend dashboard.
+3. Show the GitHub Projects board and explain the schedule.
+4. Show Issues used to track tasks and bugs.
+5. Demonstrate feature branches and PRs into main.
+6. Explain the GitHub Actions workflow and test results.
+7. Show your own commits and explain your individual implementation.
 
 ## Course schedule notice
-The supplied announcement says no lab sessions during November 21–26 and Phase 1 discussions during November 28–December 3. Confirm the applicable academic year and lab timetable with the instructor before treating these dates as current deadlines.
+The supplied announcement mentions November 21–26 and November 28–December 3. Confirm the applicable academic year and actual timetable with the instructor before using these dates as deadlines.
