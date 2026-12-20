@@ -7,7 +7,7 @@ import { buildApp } from '../src/app.js';
 
 async function setup(t) {
   const dir = await mkdtemp(join(tmpdir(), 'library-test-'));
-  const app = await buildApp({ dataFile: join(dir, 'store.json') });
+  const app = await buildApp({ dataFile: join(dir, 'store.json'), auth: false });
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   t.after(async () => { await new Promise((resolve) => server.close(resolve)); await rm(dir,{recursive:true,force:true}); });
@@ -94,4 +94,28 @@ test('exposes health status and rejects malformed JSON', async (t) => {
   assert.equal(health.status,'ok');
   const response=await fetch(base+'/api/members',{method:'POST',headers:{'content-type':'application/json'},body:'not-json'});
   assert.equal(response.status,400);
+});
+
+test('requires the configured single librarian account and protects write requests', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'library-auth-test-'));
+  const app = await buildApp({ dataFile: join(dir, 'store.json'), username: 'librarian', password: 'a-long-test-password' });
+  const server = app.listen(0);
+  await new Promise((resolve) => server.once('listening', resolve));
+  t.after(async () => { await new Promise((resolve) => server.close(resolve)); await rm(dir,{recursive:true,force:true}); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  assert.equal((await fetch(base + '/api/books')).status, 401);
+  const status = await fetch(base + '/api/auth/status');
+  const csrf = status.headers.get('set-cookie').match(/library_csrf=([^;]+)/)[1];
+  const denied = await fetch(base + '/api/auth/login', { method:'POST', headers:{'content-type':'application/json','cookie':`library_csrf=${csrf}`,'x-csrf-token':csrf}, body:JSON.stringify({username:'librarian',password:'wrong'}) });
+  assert.equal(denied.status, 401);
+  const login = await fetch(base + '/api/auth/login', { method:'POST', headers:{'content-type':'application/json','cookie':`library_csrf=${csrf}`,'x-csrf-token':csrf}, body:JSON.stringify({username:'librarian',password:'a-long-test-password'}) });
+  assert.equal(login.status, 200);
+  const cookies = login.headers.get('set-cookie');
+  const session = cookies.match(/library_session=([^;,]+)/)[1];
+  const newCsrf = cookies.match(/library_csrf=([^;,]+)/)[1];
+  assert.equal((await fetch(base + '/api/books', { headers:{cookie:`library_session=${session}; library_csrf=${newCsrf}`} })).status, 200);
+  const blockedWrite = await fetch(base + '/api/books', { method:'POST', headers:{'content-type':'application/json',cookie:`library_session=${session}; library_csrf=${newCsrf}`}, body:JSON.stringify({title:'Dune',author:'Frank Herbert'}) });
+  assert.equal(blockedWrite.status, 403);
+  const created = await fetch(base + '/api/books', { method:'POST', headers:{'content-type':'application/json',cookie:`library_session=${session}; library_csrf=${newCsrf}`,'x-csrf-token':newCsrf}, body:JSON.stringify({title:'Dune',author:'Frank Herbert'}) });
+  assert.equal(created.status, 201);
 });
