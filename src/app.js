@@ -6,11 +6,11 @@ import { createAuth } from './lib/auth.js';
 
 const isValidEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
-export async function buildApp({ dataFile = new URL('../data/library.json', import.meta.url).pathname, username = process.env.LIBRARIAN_USERNAME, password = process.env.LIBRARIAN_PASSWORD } = {}) {
+export async function buildApp({ dataFile = new URL('../data/library.json', import.meta.url).pathname, username = process.env.LIBRARIAN_USERNAME, password = process.env.LIBRARIAN_PASSWORD, authEnabled = true } = {}) {
   const store = await new JsonStore(dataFile).load();
   const app = createApp();
   app.use(jsonBody);
-  app.use(createAuth({ store, username, password }));
+  if(authEnabled)app.use(createAuth({ store, username, password }));
   app.get('/api/health', (_req,res) => res.json({status:'ok',service:'library-system'}));
   app.get('/api/books',(req,res) => {
     let books=store.all('books');

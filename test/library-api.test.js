@@ -7,7 +7,7 @@ import { buildApp } from '../src/app.js';
 
 async function setup(t) {
   const dir = await mkdtemp(join(tmpdir(), 'library-test-'));
-  const app = await buildApp({ dataFile: join(dir, 'store.json') });
+  const app = await buildApp({ dataFile: join(dir, 'store.json'), authEnabled: false });
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   t.after(async () => { await new Promise((resolve) => server.close(resolve)); await rm(dir,{recursive:true,force:true}); });
