@@ -10,6 +10,6 @@
     "dev": "node --watch src/server.js",
     "test": "node --test",
     "test:coverage": "node --experimental-test-coverage --test",
-    "check": "node --check src/server.js && node --check src/app.js && node --check src/lib/http-app.js"
+    "check": "node --check src/server.js && node --check src/app.js && node --check src/lib/http-app.js && node --check src/lib/auth.js"
   }
 }
