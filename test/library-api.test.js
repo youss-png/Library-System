@@ -59,3 +59,37 @@ test('persists records when app is restarted', async (t) => {
   await post(base+'/api/members',{name:'Rana',email:'rana@example.com'});
   assert.equal((await (await fetch(base+'/api/members')).json()).length,1);
 });
+
+test('validates and updates member profiles safely', async (t) => {
+  const base=await setup(t);
+  const first=await (await post(base+'/api/members',{name:'Mona',email:'mona@example.com'})).json();
+  const second=await (await post(base+'/api/members',{name:'Omar',email:'omar@example.com'})).json();
+  assert.equal((await post(base+'/api/members',{name:'Duplicate',email:'MONA@example.com'})).status,409);
+  assert.equal((await fetch(base+'/api/members/'+first.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({name:'Mona Ali'})})).status,200);
+  assert.equal((await fetch(base+'/api/members/'+first.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({email:second.email})})).status,409);
+  assert.equal((await fetch(base+'/api/members/'+first.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({name:' '})})).status,400);
+  assert.equal((await fetch(base+'/api/members/missing',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({name:'New'})})).status,404);
+  const members=await (await fetch(base+'/api/members')).json();
+  const updated=members.find(member=>member.id===first.id);
+  assert.equal(updated.name,'Mona Ali');
+});
+
+test('validates book updates and prevents deleting borrowed books', async (t) => {
+  const base=await setup(t);
+  const book=await (await post(base+'/api/books',{title:'Dune',author:'Frank Herbert',isbn:'D-1'})).json();
+  const other=await (await post(base+'/api/books',{title:'Foundation',author:'Isaac Asimov',isbn:'F-1'})).json();
+  assert.equal((await fetch(base+'/api/books/'+book.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({isbn:other.isbn})})).status,409);
+  assert.equal((await fetch(base+'/api/books/'+book.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({title:''})})).status,400);
+  const member=await (await post(base+'/api/members',{name:'Lina',email:'lina@example.com'})).json();
+  assert.equal((await post(base+'/api/loans',{bookId:book.id,memberId:member.id})).status,201);
+  assert.equal((await fetch(base+'/api/books/'+book.id,{method:'DELETE'})).status,409);
+  assert.equal((await fetch(base+'/api/books/'+other.id,{method:'DELETE'})).status,204);
+});
+
+test('exposes health status and rejects malformed JSON', async (t) => {
+  const base=await setup(t);
+  const health=await (await fetch(base+'/api/health')).json();
+  assert.equal(health.status,'ok');
+  const response=await fetch(base+'/api/members',{method:'POST',headers:{'content-type':'application/json'},body:'not-json'});
+  assert.equal(response.status,400);
+});
