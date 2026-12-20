@@ -30,7 +30,7 @@ export function createAuth({ username, password, secure = process.env.NODE_ENV =
     const session = sessionId ? sessions.get(sessionId) : null;
     if (session && session.expiresAt <= Date.now()) sessions.delete(sessionId);
     const active = session && session.expiresAt > Date.now() ? session : null;
-    const publicRoute = req.path === '/api/health' || req.path === '/api/auth/status' || req.path === '/api/auth/login';
+    const publicRoute = ['/', '/app', '/styles.css', '/app.js', '/api/health', '/api/auth/status', '/api/auth/login'].includes(req.path);
     if (req.path === '/api/auth/status') {
       const token = csrf || randomBytes(24).toString('hex');
       if (!csrf) res.set('Set-Cookie', `${CSRF_COOKIE}=${encodeURIComponent(token)}; Path=/; SameSite=Strict${secure ? '; Secure' : ''}`);
