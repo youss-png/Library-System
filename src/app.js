@@ -3,7 +3,9 @@ import { createApp } from './lib/http-app.js';
 import { jsonBody } from './lib/body-parser.js';
 import { JsonStore } from './lib/store.js';
 
-const isValidEmail = (value) => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);\n\nexport async function buildApp({ dataFile = new URL('../data/library.json', import.meta.url).pathname } = {}) {
+const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+export async function buildApp({ dataFile = new URL('../data/library.json', import.meta.url).pathname } = {}) {
   const store = await new JsonStore(dataFile).load();
   const app = createApp();
   app.use(jsonBody);
