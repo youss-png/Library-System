@@ -39,8 +39,9 @@ export function createAuth({store,username,password,secure=process.env.NODE_ENV=
    return res.json({user,csrfToken:token});
   }
   if(req.path==='/api/auth/logout'&&req.method==='POST'){if(!active)return res.status(401).json({error:'Sign in required'});if(!csrf||!equal(csrf,active.csrf)||!equal(req.headers['x-csrf-token']??'',active.csrf))return res.status(403).json({error:'Invalid security token'});sessions.delete(sid);res.set('Set-Cookie',[`library_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0`,`library_csrf=; Path=/; SameSite=Strict; Max-Age=0`]);return res.json({authenticated:false});}
-  if(publicPaths.includes(req.path)&&safe)return next();
   if(!active)return res.status(401).json({error:'Sign in required'});
+  if((req.path.startsWith('/api/members')||req.path.startsWith('/api/loans'))&&active.user.role!=='admin')return res.status(403).json({error:'Administrator access required'});
+  if(publicPaths.includes(req.path)&&safe)return next();
   if(!safe&&(!csrf||!equal(csrf,active.csrf)||!equal(req.headers['x-csrf-token']??'',active.csrf)))return res.status(403).json({error:'Invalid security token'});
   req.user=active.user;
   if(req.path.startsWith('/api/me'))return active.user.role==='user'?next():res.status(403).json({error:'User account required'});
