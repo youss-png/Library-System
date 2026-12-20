@@ -25,8 +25,6 @@ $('#members').addEventListener('click',async e=>{const id=e.target.dataset.delet
 $('#loan-form').addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));try{await api('/loans',{method:'POST',body:JSON.stringify(data)});e.currentTarget.reset();notify('Book checked out.');await refresh();}catch(err){notify(err.message,true);}});
 $('#books').addEventListener('click',async e=>{const id=e.target.dataset.delete;if(!id)return;try{await api('/books/'+encodeURIComponent(id),{method:'DELETE'});notify('Book removed.');await refresh();}catch(err){notify(err.message,true);}});
 $('#loans').addEventListener('click',async e=>{const id=e.target.dataset.return;if(!id)return;try{await api('/loans/'+encodeURIComponent(id)+'/return',{method:'POST',body:'{}'});notify('Book returned.');await refresh();}catch(err){notify(err.message,true);}});
-refresh();
-
 async function showLogin(){
  const response=await fetch('/api/auth/status');
  const data=await response.json();
