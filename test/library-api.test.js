@@ -65,6 +65,8 @@ test('validates and updates member profiles safely', async (t) => {
   const first=await (await post(base+'/api/members',{name:'Mona',email:'mona@example.com'})).json();
   const second=await (await post(base+'/api/members',{name:'Omar',email:'omar@example.com'})).json();
   assert.equal((await post(base+'/api/members',{name:'Duplicate',email:'MONA@example.com'})).status,409);
+  assert.equal((await post(base+'/api/members',{name:'Invalid',email:'not-an-email'})).status,400);
+  assert.equal((await fetch(base+'/api/members/'+first.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({email:'bad-email'})})).status,400);
   assert.equal((await fetch(base+'/api/members/'+first.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({name:'Mona Ali'})})).status,200);
   assert.equal((await fetch(base+'/api/members/'+first.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({email:second.email})})).status,409);
   assert.equal((await fetch(base+'/api/members/'+first.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({name:' '})})).status,400);
