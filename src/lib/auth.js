@@ -18,10 +18,12 @@ export function createAuth({store,username,password,secure=process.env.NODE_ENV=
    const {name,email,password:pass}=req.body??{};
    if(typeof name!=='string'||name.trim().length<2||typeof email!=='string'||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())||typeof pass!=='string'||pass.length<8)return res.status(400).json({error:'Enter a name, valid email, and password of at least 8 characters'});
    if(store.all('users').some(u=>u.email.toLowerCase()===email.trim().toLowerCase()))return res.status(409).json({error:'An account with this email already exists'});
-   if(store.all('members').some(m=>m.email.toLowerCase()===email.trim().toLowerCase()))return res.status(409).json({error:'This email is already registered with the library'});
+   const existingMember=store.all('members').find(m=>m.email.toLowerCase()===email.trim().toLowerCase());
+   if(existingMember?.userId)return res.status(409).json({error:'This library member already has a reader account'});
    const id=randomBytes(16).toString('hex'),salt=randomBytes(16).toString('hex'),user={id,name:name.trim(),email:email.trim(),role:'user',salt,passwordHash:hash(pass,salt),createdAt:new Date().toISOString()};
-   const member={id:randomBytes(16).toString('hex'),userId:id,name:user.name,email:user.email,createdAt:new Date().toISOString()};
-   await store.insert('users',user);await store.insert('members',member);
+   await store.insert('users',user);
+   if(existingMember)await store.update('members',existingMember.id,{userId:id,name:user.name,email:user.email});
+   else await store.insert('members',{id:randomBytes(16).toString('hex'),userId:id,name:user.name,email:user.email,createdAt:new Date().toISOString()});
    const token=randomBytes(24).toString('hex'),sessionId=randomBytes(32).toString('hex'),publicUser={id,name:user.name,email:user.email,role:'user'};
    sessions.set(sessionId,{user:publicUser,expiresAt:Date.now()+TTL,csrf:token});
    res.set('Set-Cookie',[`library_session=${sessionId}; Path=/; HttpOnly; SameSite=Strict${secure?'; Secure':''}`,`library_csrf=${token}; Path=/; SameSite=Strict${secure?'; Secure':''}`]);
@@ -39,7 +41,7 @@ export function createAuth({store,username,password,secure=process.env.NODE_ENV=
    return res.json({user,csrfToken:token});
   }
   if(req.path==='/api/auth/logout'&&req.method==='POST'){if(!active)return res.status(401).json({error:'Sign in required'});if(!csrf||!equal(csrf,active.csrf)||!equal(req.headers['x-csrf-token']??'',active.csrf))return res.status(403).json({error:'Invalid security token'});sessions.delete(sid);res.set('Set-Cookie',[`library_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0`,`library_csrf=; Path=/; SameSite=Strict; Max-Age=0`]);return res.json({authenticated:false});}
-  if(!active&&publicPaths.includes(req.path)&&safe)return next();
+  if(!active&&(publicPaths.includes(req.path)||req.path.startsWith('/api/books/'))&&safe)return next();
   if(!active)return res.status(401).json({error:'Sign in required'});
   if((req.path.startsWith('/api/members')||req.path.startsWith('/api/loans'))&&active.user.role!=='admin')return res.status(403).json({error:'Administrator access required'});
   if(publicPaths.includes(req.path)&&safe)return next();
