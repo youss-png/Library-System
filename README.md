@@ -42,6 +42,7 @@ All endpoints are prefixed by `/api`.
 | DELETE | `/api/books/:id` | Delete an available book |
 | GET | `/api/members` | List members |
 | POST | `/api/members` | Register member: name, email |
+| PATCH | `/api/members/:id` | Update member name or email |
 | DELETE | `/api/members/:id` | Delete member when no active loans |
 | GET | `/api/loans` | List loans |
 | POST | `/api/loans` | Checkout: bookId, memberId |
