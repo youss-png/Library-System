@@ -42,6 +42,23 @@ export async function buildApp({ dataFile = new URL('../data/library.json', impo
     const member={id:randomUUID(),name:name.trim(),email:email.trim(),createdAt:new Date().toISOString()};
     await store.insert('members',member);return res.status(201).json(member);
   });
+  app.patch('/api/members/:id',async(req,res)=>{
+    const current=store.find('members',req.params.id);
+    if(!current)return res.status(404).json({error:'Member not found'});
+    const patch={};
+    if(req.body?.name!==undefined){
+      if(typeof req.body.name!=='string'||!req.body.name.trim())return res.status(400).json({error:'name must be a non-empty string'});
+      patch.name=req.body.name.trim();
+    }
+    if(req.body?.email!==undefined){
+      if(typeof req.body.email!=='string'||!req.body.email.trim())return res.status(400).json({error:'email must be a non-empty string'});
+      const email=req.body.email.trim();
+      if(store.all('members').some(m=>m.id!==req.params.id&&m.email.toLowerCase()===email.toLowerCase()))return res.status(409).json({error:'Email already registered'});
+      patch.email=email;
+    }
+    if(Object.keys(patch).length===0)return res.status(400).json({error:'At least one of name or email is required'});
+    return res.json(await store.update('members',req.params.id,patch));
+  });
   app.delete('/api/members/:id',async(req,res)=>{
     if(!store.find('members',req.params.id))return res.status(404).json({error:'Member not found'});
     const active=store.all('loans').some(l=>l.memberId===req.params.id&&!l.returnedAt);
