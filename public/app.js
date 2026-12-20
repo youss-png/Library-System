@@ -1,7 +1,8 @@
 const $=(s)=>document.querySelector(s);
 const state={books:[],members:[],loans:[]};
+let csrfToken='';
 const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function api(path,options={}){const response=await fetch('/api'+path,{...options,headers:{...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}});if(response.status===204)return null;const data=await response.json();if(!response.ok)throw new Error(data.error||'Request failed');return data;}
+async function api(path,options={}){const response=await fetch('/api'+path,{...options,headers:{...(options.body?{'Content-Type':'application/json'}:{}),...(['POST','PUT','PATCH','DELETE'].includes(options.method)?{'X-CSRF-Token':csrfToken}:{}),...(options.headers||{})}});if(response.status===204)return null;const data=await response.json();if(!response.ok)throw new Error(data.error||'Request failed');return data;}
 function notify(message,error=false){$('#notice').textContent=message;$('#notice').style.color=error?'#a4493d':'#477450';}
 async function refresh(){try{[state.books,state.members,state.loans]=await Promise.all([api('/books'),api('/members'),api('/loans')]);render();}catch(e){notify(e.message,true);}}
 function render(){
@@ -25,3 +26,31 @@ $('#loan-form').addEventListener('submit',async e=>{e.preventDefault();const dat
 $('#books').addEventListener('click',async e=>{const id=e.target.dataset.delete;if(!id)return;try{await api('/books/'+encodeURIComponent(id),{method:'DELETE'});notify('Book removed.');await refresh();}catch(err){notify(err.message,true);}});
 $('#loans').addEventListener('click',async e=>{const id=e.target.dataset.return;if(!id)return;try{await api('/loans/'+encodeURIComponent(id)+'/return',{method:'POST',body:'{}'});notify('Book returned.');await refresh();}catch(err){notify(err.message,true);}});
 refresh();
+
+async function showLogin(){
+ const response=await fetch('/api/auth/status');
+ const data=await response.json();
+ csrfToken=data.csrfToken||'';
+ $('#login-screen').hidden=data.authenticated;
+ $('#dashboard').hidden=!data.authenticated;
+ $('#logout').hidden=!data.authenticated;
+ if(data.authenticated) await refresh();
+}
+$('#login-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const data=Object.fromEntries(new FormData(e.currentTarget));
+ try{
+  const response=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},body:JSON.stringify(data)});
+  const result=await response.json();
+  if(!response.ok) throw new Error(result.error||'Sign in failed');
+  csrfToken=result.csrfToken;
+  e.currentTarget.reset();
+  $('#login-error').textContent='';
+  await showLogin();
+ }catch(error){$('#login-error').textContent=error.message;}
+});
+$('#logout').addEventListener('click',async()=>{
+ try{await api('/auth/logout',{method:'POST',body:'{}'});csrfToken='';await showLogin();}
+ catch(error){notify(error.message,true);}
+});
+showLogin().catch(error=>{$('#login-error').textContent=error.message;});
