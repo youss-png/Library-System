@@ -10,6 +10,7 @@ The project includes a small HTTP framework, JSON REST API, local JSON persisten
 - Member registration with duplicate-email validation.
 - Checkout and return workflow with availability checks.
 - JSON REST API and health endpoint.
+- Single-librarian sign-in with protected API routes, secure session cookies and CSRF checks.
 - Local JSON persistence.
 - Node's built-in test runner, GitHub Actions CI and Docker support.
 
@@ -29,12 +30,25 @@ npm start
 ```
 Open **http://localhost:3000**. Use `npm run dev` for watch mode. Set `PORT=4000` to use another port.
 
+## Librarian sign-in
+
+The dashboard and all library-management API routes require one librarian account. Set `LIBRARIAN_USERNAME` and `LIBRARIAN_PASSWORD` as environment variables before starting the server. Use a long, unique password and never commit real credentials to Git. The application does not provide public registration. Sessions expire after eight hours.
+
+Example (PowerShell):
+```powershell
+$env:LIBRARIAN_USERNAME = "librarian"
+$env:LIBRARIAN_PASSWORD = "replace-with-a-long-random-password"
+npm start
+```
+
+For Docker Compose, export the same two variables in the shell before running `docker compose up --build`.
+
 ## API reference
 All endpoints are prefixed by `/api`.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/health` | Health check |
+| GET | `/api/health` | Public health check |
 | GET | `/api/books?q=term` | List/search books |
 | POST | `/api/books` | Create a book: title, author, optional isbn |
 | GET | `/api/books/:id` | Get one book |
