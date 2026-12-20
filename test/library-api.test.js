@@ -69,7 +69,8 @@ test('validates and updates member profiles safely', async (t) => {
   assert.equal((await fetch(base+'/api/members/'+first.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({email:second.email})})).status,409);
   assert.equal((await fetch(base+'/api/members/'+first.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({name:' '})})).status,400);
   assert.equal((await fetch(base+'/api/members/missing',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({name:'New'})})).status,404);
-  const updated=await (await fetch(base+'/api/members/'+first.id)).json();
+  const members=await (await fetch(base+'/api/members')).json();
+  const updated=members.find(member=>member.id===first.id);
   assert.equal(updated.name,'Mona Ali');
 });
 
