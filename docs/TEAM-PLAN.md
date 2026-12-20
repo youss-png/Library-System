@@ -1,73 +1,63 @@
-# Team Structure and Contribution Plan
+# Solo Development Plan
 
-## Team
-The team has five students. The connected GitHub account belongs to the team leader (Member 5). The four other members will be added after the leader provides their GitHub usernames. Member 1–4 are role placeholders, not real GitHub identities.
+## Project ownership
+This is an individual course project. The repository owner is the only developer and is responsible for planning, implementation, testing, documentation, integration and release. Do not describe placeholder teammates or claim contributions from other accounts.
 
-| Member | Role | Feature 1 | Feature 2 | Suggested branches |
-|---|---|---|---|---|
-| Member 1 | Books / Catalogue | Book catalogue CRUD and validation | Search, filters and book details | `feature/member-1-book-catalogue`, `feature/member-1-book-search` |
-| Member 2 | Members | Member registration and profile management | Duplicate email checks and validation | `feature/member-2-member-management`, `feature/member-2-member-validation` |
-| Member 3 | Circulation | Checkout and return workflow | Loan history and active/overdue views | `feature/member-3-loan-workflow`, `feature/member-3-loan-history` |
-| Member 4 | UI / API Integration | Dashboard usability and responsive states | API integration and client-side error handling | `feature/member-4-dashboard-reports`, `feature/member-4-api-documentation` |
-| Member 5 — Team Leader | Integration / Quality / DevOps | Automated tests and code review coordination | CI/CD, deployment readiness and release integration | `feature/leader-testing-quality`, `feature/leader-deployment-readiness` |
+## Workstreams and feature branches
 
-Every member must implement at least two meaningful code features. Documentation-only commits, branch creation or issue updates do not count as code features. Each student must commit from their own GitHub account. Never share credentials or create commits that falsely attribute another person's work.
+| Workstream | Scope | Branch |
+|---|---|---|
+| Backend API | Book/member CRUD, validation, REST contracts and error handling | `feature/solo-backend-api` |
+| Circulation | Checkout, return, loan history and availability rules | `feature/solo-circulation` |
+| Frontend | Dashboard, responsive layout, forms, search and API feedback | `feature/solo-frontend` |
+| Quality | Automated tests, edge cases and CI reliability | `feature/solo-testing` |
+| Release & documentation | SRS, diagrams, README, Docker and deployment readiness | `feature/solo-release-docs` |
 
-## Feature workflow
-1. Pick one assigned feature and its GitHub Issue.
-2. Work on that feature's dedicated branch.
-3. Make focused commits using your own GitHub account.
-4. Add/update tests and relevant docs.
-5. Open a PR into `main`, link the issue using `Closes #N`, and request peer review.
-6. Merge only after review and passing GitHub Actions.
-7. Repeat for the second feature branch.
+The workstreams are separate so changes can be reviewed and merged in a controlled order. All PRs target `main`. Branches are implementation workspaces, not evidence of completion.
 
-The ten named feature branches were created from the current `main`. They are starting points, not evidence that the features have been implemented.
+## Suggested implementation order
+1. Inspect the current main branch and reproduce the app locally.
+2. Complete backend API behavior and validation.
+3. Complete circulation and loan history.
+4. Improve frontend workflows and responsive behavior.
+5. Add/expand automated tests and verify CI.
+6. Finalize documentation, Docker and deployment readiness.
+7. Open a PR for each workstream, verify CI, then merge into `main`.
 
-## Phase 1 implementation and management checklist
-### A. Working demo
-- [x] Browser dashboard and REST API implemented.
-- [x] Book, member, checkout and return flows available.
-- [x] Local run instructions and Hello World sample in README.
-- [ ] Team demonstrates the app and records demo notes.
+## Definition of Ready
+- User value and scope are clear.
+- Acceptance criteria can be tested.
+- Dependencies and affected API/UI areas are identified.
+- A dedicated feature branch exists from the latest `main`.
 
-### B. GitHub Project management
-- [x] Backlog documented in `docs/agile/BACKLOG.md`.
-- [x] Milestones documented in `docs/agile/MILESTONES.md`.
-- [x] Ten feature branches created for the five-member allocation.
-- [ ] Create GitHub Projects board **Library Desk — Team Sprint Board**.
-- [ ] Add team issues to the board with Todo / In Progress / In Review / Done.
-- [ ] Add priority, assignee, start date, due date and estimate fields.
-- [ ] Add four teammates using their real GitHub usernames and assign tasks.
-- [ ] Update issue and board status during team meetings.
+## Definition of Done
+- Implementation is complete and manually verified.
+- Automated tests cover normal and failure cases.
+- README/API docs are updated where needed.
+- PR targets `main` and links its Issue.
+- GitHub Actions passes.
+- PR is merged and the issue is closed only after verification.
 
-### C. Collaboration and CI
-- [x] Feature PR workflow established.
-- [x] GitHub Actions runs tests and syntax checks.
-- [x] Core automated tests included.
-- [ ] Each new feature PR references its issue and receives peer review.
-- [ ] Track bugs and improvements through Issues.
-- [ ] Demonstrate branch history, PR reviews, linked issues and CI results.
+## Individual contribution evidence
+Use the repository owner's actual GitHub account for all personal commits and PRs. Do not manufacture other contributors, reviews, meeting attendance or commit identities. Keep a short development log with dates, decisions, tests and links to actual PRs.
 
-### D. Individual contribution
-- [ ] Member 1: two feature implementations, commits and PRs.
-- [ ] Member 2: two feature implementations, commits and PRs.
-- [ ] Member 3: two feature implementations, commits and PRs.
-- [ ] Member 4: two feature implementations, commits and PRs.
-- [ ] Member 5 (leader): two feature implementations, commits and PRs.
-- [ ] Every contribution made by the actual student's GitHub account.
+## Phase 1 checklist
+- [x] Working Node.js application with browser dashboard and REST API.
+- [x] Books, members, checkout and return workflows.
+- [x] Automated tests and GitHub Actions workflow.
+- [x] SRS, architecture/UML and agile planning documents.
+- [ ] Verify all features locally and capture demo evidence.
+- [ ] Review/merge the remaining solo planning PR.
+- [ ] Create the GitHub Projects board manually (repository owner action).
+- [ ] Add the solo Issues and configure Status, Priority, Due date and Estimate fields.
+- [ ] Complete and merge remaining implementation PRs.
+- [ ] Deploy publicly only after selecting a host and configuring credentials/persistent storage.
 
-## Phase 1 evaluation checklist
-- [ ] Demonstrate the working application.
-- [ ] Explain implemented functionality.
-- [ ] Show the GitHub Projects board, assignments, dates, estimates and status.
-- [ ] Show Issues used for bugs and improvements.
-- [ ] Demonstrate PR creation, review and merge.
-- [ ] Explain GitHub Actions automation.
-- [ ] Show each member's own commits, issues and PRs.
+## GitHub Projects board setup
+Create a board named **Library Desk — Solo Project Board** from the repository's Projects tab. Add Issues #10–#14. Recommended fields:
+- Status: Todo, In Progress, In Review, Done.
+- Priority: P0, P1, P2.
+- Estimate: 1, 2, 3, 5, 8 points.
+- Due date: set dates that match the actual course timetable.
 
-## Course schedule notice
-The supplied course notice says no labs during November 21–26 and Phase 1 discussions during November 28–December 3. Confirm the applicable academic year and actual timetable with the instructor before using these as current deadlines.
-
-## Ownership note
-The four teammates' GitHub usernames were not supplied. Replace Member 1–4 placeholders with actual names/usernames and assign issues in GitHub. Do not guess usernames or claim assignments until GitHub confirms them.
+The board is intentionally not created by this plan; create it from the GitHub UI and link it to this repository.
