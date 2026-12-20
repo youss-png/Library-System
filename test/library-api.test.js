@@ -44,13 +44,13 @@ test('checks out a book and returns it exactly once', async (t) => {
   assert.equal(loanResponse.status,201); const loan=await loanResponse.json();
   assert.ok(loan.dueAt); assert.equal(loan.status,'active'); assert.equal(loan.overdue,false);
   assert.equal((await post(base+'/api/loans',{bookId:book.id,memberId:member.id})).status,409);
-  assert.equal((await fetch(base+'/api/loans?status=active')).then(r=>r.json()).then(rows=>rows.length),1);
+  assert.equal((await (await fetch(base+'/api/loans?status=active')).json()).length,1);
   assert.equal((await fetch(base+'/api/members/'+member.id,{method:'DELETE'})).status,409);
   assert.equal((await post(base+'/api/loans/'+loan.id+'/return',{})).status,200);
   assert.equal((await post(base+'/api/loans/'+loan.id+'/return',{})).status,409);
   const history=await (await fetch(base+'/api/loans')).json();
   assert.equal(history[0].status,'returned'); assert.equal(history[0].overdue,false);
-  assert.equal((await fetch(base+'/api/loans?status=returned')).then(r=>r.json()).then(rows=>rows.length),1);
+  assert.equal((await (await fetch(base+'/api/loans?status=returned')).json()).length,1);
   assert.equal((await (await fetch(base+'/api/books/'+book.id)).json()).available,true);
 });
 
