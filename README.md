@@ -94,6 +94,9 @@ Create the GitHub Projects board manually from the repository's **Projects** tab
 3. Add Status (Todo / In Progress / In Review / Done), Priority, Estimate and Due date fields.
 4. Update the board as each issue moves through implementation and review.
 
+## Release checklist
+See [Release and Deployment Checklist](docs/RELEASE-CHECKLIST.md) for verification, Docker checks, deployment prerequisites and rollback steps.
+
 ## Deployment status
 The application is container-ready, but a public deployment has not been configured. No live URL is claimed. A real deployment requires selecting a hosting provider, configuring persistent storage and secrets, then verifying the public HTTPS URL and health endpoint.
 
