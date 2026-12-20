@@ -41,7 +41,7 @@ test('checks out a book and returns it exactly once', async (t) => {
   const loanResponse=await post(base+'/api/loans',{bookId:book.id,memberId:member.id});
   assert.equal(loanResponse.status,201); const loan=await loanResponse.json();
   assert.equal((await post(base+'/api/loans',{bookId:book.id,memberId:member.id})).status,409);
-  assert.equal((await fetch(base+'/api/members/'+member.id,{method:'DELETE'})).status,404);
+  assert.equal((await fetch(base+'/api/members/'+member.id,{method:'DELETE'})).status,409);
   assert.equal((await post(base+'/api/loans/'+loan.id+'/return',{})).status,200);
   assert.equal((await post(base+'/api/loans/'+loan.id+'/return',{})).status,409);
   assert.equal((await (await fetch(base+'/api/books/'+book.id)).json()).available,true);
