@@ -1,15 +1,17 @@
 {
   "name": "library-system",
   "version": "1.0.0",
-  "description": "A lightweight library management system with a minimal Node.js HTTP framework.",
+  "description": "A lightweight library management system with public reader accounts and self-service borrowing.",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test",
     "test:coverage": "node --experimental-test-coverage --test",
-    "check": "node --check src/server.js && node --check src/app.js && node --check src/lib/http-app.js"
+    "check": "node --check src/server.js && node --check src/app.js && node --check src/lib/http-app.js && node --check src/lib/auth.js && node --check public/app.js && node --check public/landing.js"
   }
 }

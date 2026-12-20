@@ -7,7 +7,7 @@ import { buildApp } from '../src/app.js';
 
 async function setup(t) {
   const dir = await mkdtemp(join(tmpdir(), 'library-test-'));
-  const app = await buildApp({ dataFile: join(dir, 'store.json') });
+  const app = await buildApp({ dataFile: join(dir, 'store.json'), authEnabled: false });
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   t.after(async () => { await new Promise((resolve) => server.close(resolve)); await rm(dir,{recursive:true,force:true}); });
@@ -94,4 +94,37 @@ test('exposes health status and rejects malformed JSON', async (t) => {
   assert.equal(health.status,'ok');
   const response=await fetch(base+'/api/members',{method:'POST',headers:{'content-type':'application/json'},body:'not-json'});
   assert.equal(response.status,400);
+});
+
+test('reader registration creates a reader account that can borrow and return its own book', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'library-reader-test-'));
+  const app = await buildApp({ dataFile: join(dir, 'store.json'), username: 'admin', password: 'a-long-admin-password' });
+  const server = app.listen(0);
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(async () => { await new Promise(resolve => server.close(resolve)); await rm(dir,{recursive:true,force:true}); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const status = await fetch(base + '/api/auth/status');
+  const firstCsrf = status.headers.get('set-cookie').match(/library_csrf=([^;]+)/)[1];
+  const login = await fetch(base + '/api/auth/login', { method:'POST', headers:{'content-type':'application/json',cookie:`library_csrf=${firstCsrf}`,'x-csrf-token':firstCsrf}, body:JSON.stringify({username:'admin',password:'a-long-admin-password'}) });
+  assert.equal(login.status,200);
+  const adminCookies=login.headers.get('set-cookie'),adminSession=adminCookies.match(/library_session=([^;,]+)/)[1],adminCsrf=adminCookies.match(/library_csrf=([^;,]+)/)[1];
+  const adminCookie=`library_session=${adminSession}; library_csrf=${adminCsrf}`;
+  const created=await fetch(base+'/api/books',{method:'POST',headers:{'content-type':'application/json',cookie:adminCookie,'x-csrf-token':adminCsrf},body:JSON.stringify({title:'The Hobbit',author:'J.R.R. Tolkien'})});
+  assert.equal(created.status,201);const book=await created.json();
+  await fetch(base+'/api/auth/logout',{method:'POST',headers:{cookie:adminCookie,'x-csrf-token':adminCsrf}});
+  const guestStatus=await fetch(base+'/api/auth/status');
+  const guestCsrf=guestStatus.headers.get('set-cookie').match(/library_csrf=([^;]+)/)[1];
+  const register=await fetch(base+'/api/auth/register',{method:'POST',headers:{'content-type':'application/json',cookie:`library_csrf=${guestCsrf}`,'x-csrf-token':guestCsrf},body:JSON.stringify({name:'Reader One',email:'reader@example.com',password:'reader-password-123',role:'admin'})});
+  assert.equal(register.status,201);
+  const result=await register.json();assert.equal(result.user.role,'user');
+  const cookies=register.headers.get('set-cookie'),session=cookies.match(/library_session=([^;,]+)/)[1],csrf=cookies.match(/library_csrf=([^;,]+)/)[1],cookie=`library_session=${session}; library_csrf=${csrf}`;
+  assert.equal((await fetch(base+'/api/members',{headers:{cookie}})).status,403);
+  const borrowed=await fetch(base+'/api/me/borrow/'+book.id,{method:'POST',headers:{cookie,'x-csrf-token':csrf}});
+  assert.equal(borrowed.status,201);const loan=await borrowed.json();
+  assert.equal(loan.memberId!==undefined,true);
+  const myLoans=await (await fetch(base+'/api/me/loans',{headers:{cookie}})).json();
+  assert.equal(myLoans.length,1);assert.equal(myLoans[0].book.title,'The Hobbit');
+  const returned=await fetch(base+'/api/me/loans/'+loan.id+'/return',{method:'POST',headers:{cookie,'x-csrf-token':csrf}});
+  assert.equal(returned.status,200);
+  assert.equal((await (await fetch(base+'/api/books')).json())[0].available,true);
 });
