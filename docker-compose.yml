@@ -5,6 +5,9 @@ services:
       - "3000:3000"
     environment:
       PORT: 3000
+      LIBRARIAN_USERNAME: ${LIBRARIAN_USERNAME:?Set LIBRARIAN_USERNAME in your environment}
+      LIBRARIAN_PASSWORD: ${LIBRARIAN_PASSWORD:?Set LIBRARIAN_PASSWORD in your environment}
+      NODE_ENV: production
     volumes:
       - library-data:/app/data
     restart: unless-stopped
