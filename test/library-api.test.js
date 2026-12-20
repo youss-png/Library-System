@@ -111,6 +111,8 @@ test('reader registration creates a reader account that can borrow and return it
   const adminCookie=`library_session=${adminSession}; library_csrf=${adminCsrf}`;
   const created=await fetch(base+'/api/books',{method:'POST',headers:{'content-type':'application/json',cookie:adminCookie,'x-csrf-token':adminCsrf},body:JSON.stringify({title:'The Hobbit',author:'J.R.R. Tolkien'})});
   assert.equal(created.status,201);const book=await created.json();
+  const memberResponse=await fetch(base+'/api/members',{method:'POST',headers:{'content-type':'application/json',cookie:adminCookie,'x-csrf-token':adminCsrf},body:JSON.stringify({name:'Reader One',email:'reader@example.com'})});
+  assert.equal(memberResponse.status,201);
   await fetch(base+'/api/auth/logout',{method:'POST',headers:{cookie:adminCookie,'x-csrf-token':adminCsrf}});
   const guestStatus=await fetch(base+'/api/auth/status');
   const guestCsrf=guestStatus.headers.get('set-cookie').match(/library_csrf=([^;]+)/)[1];
