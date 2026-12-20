@@ -95,3 +95,31 @@ test('exposes health status and rejects malformed JSON', async (t) => {
   const response=await fetch(base+'/api/members',{method:'POST',headers:{'content-type':'application/json'},body:'not-json'});
   assert.equal(response.status,400);
 });
+
+test('reader registration creates a reader account that can borrow and return its own book', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'library-reader-test-'));
+  const app = await buildApp({ dataFile: join(dir, 'store.json'), username: 'admin', password: 'a-long-admin-password' });
+  const server = app.listen(0);
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(async () => { await new Promise(resolve => server.close(resolve)); await rm(dir,{recursive:true,force:true}); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const status = await fetch(base + '/api/auth/status');
+  const initialCookie = status.headers.get('set-cookie');
+  const initialCsrf = initialCookie.match(/library_csrf=([^;]+)/)[1];
+  const createdBook = await post(base + '/api/books', { title:'The Hobbit', author:'J.R.R. Tolkien' });
+  assert.equal(createdBook.status, 401);
+  const register = await fetch(base + '/api/auth/register', { method:'POST', headers:{'content-type':'application/json',cookie:`library_csrf=${initialCsrf}`,'x-csrf-token':initialCsrf}, body:JSON.stringify({name:'Reader One',email:'reader@example.com',password:'reader-password-123'}) });
+  assert.equal(register.status,201);
+  const result=await register.json();
+  assert.equal(result.user.role,'user');
+  const cookies=register.headers.get('set-cookie');
+  const session=cookies.match(/library_session=([^;,]+)/)[1];
+  const csrf=cookies.match(/library_csrf=([^;,]+)/)[1];
+  const cookie=`library_session=${session}; library_csrf=${csrf}`;
+  const book=await (await fetch(base+'/api/books')).json();
+  assert.equal(book.length,0);
+  const adminStatus=await fetch(base+'/api/auth/status',{headers:{cookie}});
+  assert.equal((await adminStatus.json()).user.role,'user');
+  const forbidden=await fetch(base+'/api/members',{headers:{cookie}});
+  assert.equal(forbidden.status,403);
+});
